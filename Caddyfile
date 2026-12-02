@@ -94,3 +94,13 @@ www.{$SITE_ADDRESS} {
 {$AIRPLANE_ADDRESS} {
 	reverse_proxy airplane:8000
 }
+
+# Phone Golf (ds17f/phone-golf): the group server and web leaderboard of the
+# Phone Golf apps. A separate app on the same box, on the shared external `web`
+# network. Additive: the other sites do not change. GOLF_ADDRESS is set per
+# environment (phonegolf.makersundays.com on prod) and defaults to
+# `golf.localhost` where it is not hosted. That inert, internal-cert host keeps
+# the block valid. See docs/docs/developer/hosting-phone-golf.md.
+{$GOLF_ADDRESS} {
+	reverse_proxy phone-golf:3000
+}

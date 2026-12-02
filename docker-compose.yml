@@ -29,6 +29,10 @@ services:
       # environment via AIRPLANE_ADDRESS; inert default where not hosted.
       # See docs/docs/developer/hosting-overhead.md.
       - AIRPLANE_ADDRESS=${AIRPLANE_ADDRESS:-airplane.localhost}
+      # Phone Golf (ds17f/phone-golf) public host, fronted by this Caddy. Set per
+      # environment via GOLF_ADDRESS; inert default where not hosted.
+      # See docs/docs/developer/hosting-phone-golf.md.
+      - GOLF_ADDRESS=${GOLF_ADDRESS:-golf.localhost}
     ports:
       - "80:80"
       - "443:443"
