@@ -33,6 +33,10 @@ services:
       # environment via GOLF_ADDRESS; inert default where not hosted.
       # See docs/docs/developer/hosting-phone-golf.md.
       - GOLF_ADDRESS=${GOLF_ADDRESS:-golf.localhost}
+      # Phone Golf own domain (phonegolf.com) and its www redirect host. Same
+      # per-environment pattern; distinct inert defaults where not hosted.
+      - GOLF_APEX_ADDRESS=${GOLF_APEX_ADDRESS:-golf-apex.localhost}
+      - GOLF_WWW_ADDRESS=${GOLF_WWW_ADDRESS:-golf-www.localhost}
     ports:
       - "80:80"
       - "443:443"

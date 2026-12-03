@@ -141,6 +141,9 @@ jobs:
           # Optional: the Phone Golf group server's public host (ds17f/phone-golf).
           # Empty elsewhere — compose falls back to an inert default.
           GOLF_ADDRESS="${{ vars.GOLF_ADDRESS }}"
+          # Optional: the Phone Golf own domain and its www redirect host.
+          GOLF_APEX_ADDRESS="${{ vars.GOLF_APEX_ADDRESS }}"
+          GOLF_WWW_ADDRESS="${{ vars.GOLF_WWW_ADDRESS }}"
           if [ -z "$SITE_ADDRESS" ] || [ -z "$SHARE_ADDRESS" ]; then
             echo "::error::SITE_ADDRESS or SHARE_ADDRESS not set for environment '${{ inputs.environment }}'"
             exit 1
@@ -160,6 +163,8 @@ jobs:
             "LOFT_ALT_ADDRESS=${LOFT_ALT_ADDRESS}" \
             "AIRPLANE_ADDRESS=${AIRPLANE_ADDRESS}" \
             "GOLF_ADDRESS=${GOLF_ADDRESS}" \
+            "GOLF_APEX_ADDRESS=${GOLF_APEX_ADDRESS}" \
+            "GOLF_WWW_ADDRESS=${GOLF_WWW_ADDRESS}" \
             "AUTH_SECRET=${AUTH_SECRET}" \
             "AUTH_URL=${AUTH_URL}" \
             "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}" \

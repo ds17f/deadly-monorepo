@@ -11,12 +11,18 @@ that are specific to Phone Golf.
 ## What is set up here (additive; the other sites do not change)
 
 - **Caddy block** (`Caddyfile`): `{$GOLF_ADDRESS} { reverse_proxy phone-golf:3000 }`.
+- **Own domain** (`Caddyfile`): `{$GOLF_APEX_ADDRESS}` is in the same block
+  as `{$GOLF_ADDRESS}`, so both hosts serve the app. `{$GOLF_WWW_ADDRESS}`
+  redirects (301) to `{$GOLF_APEX_ADDRESS}`.
 - **Compose** (`docker-compose.yml`):
   `GOLF_ADDRESS=${GOLF_ADDRESS:-golf.localhost}` on the `caddy` service. The
   inert default keeps the block valid. Caddy does not request a public
   certificate for it.
-- **Deploy** (`web-deploy.yml`): reads the per-environment GitHub **variable**
-  `GOLF_ADDRESS` and writes it into the server `.env`.
+  `GOLF_APEX_ADDRESS` (default `golf-apex.localhost`) and `GOLF_WWW_ADDRESS`
+  (default `golf-www.localhost`) use the same pattern.
+- **Deploy** (`web-deploy.yml`): reads the per-environment GitHub **variables**
+  `GOLF_ADDRESS`, `GOLF_APEX_ADDRESS` and `GOLF_WWW_ADDRESS` and writes them
+  into the server `.env`.
 
 The Phone Golf container (`phone-golf`, `expose: 3000`, on `web`, no host
 ports) comes from its own repository. deadly gives only the route.
@@ -26,7 +32,10 @@ ports) comes from its own repository. deadly gives only the route.
 - Container name for Caddy: **`phone-golf:3000`**.
 - Public host variable: **`GOLF_ADDRESS`** = `phonegolf.makersundays.com` on
   prod. It is not set on other environments.
-- The store apps of Phone Golf use this address. If you change it, you must
+- Own domain: **`GOLF_APEX_ADDRESS`** = `phonegolf.com` and
+  **`GOLF_WWW_ADDRESS`** = `www.phonegolf.com` on prod. The domain is
+  registered at GoDaddy. Its A records point to the box IP.
+- The store apps of Phone Golf use `GOLF_ADDRESS`. If you change it, you must
   also change the apps and release them again.
 - Authentication: each player has a key that the app makes. Caddy only
   forwards the requests.
@@ -36,8 +45,9 @@ ports) comes from its own repository. deadly gives only the route.
 
 ## To publish Phone Golf (one environment)
 
-1. Set the GitHub **variable** `GOLF_ADDRESS` on the target environment.
-2. Make a DNS A record for that host to the box IP. Port 80 must be open for
+1. Set the GitHub **variables** `GOLF_ADDRESS`, `GOLF_APEX_ADDRESS` and
+   `GOLF_WWW_ADDRESS` on the target environment.
+2. Make a DNS A record for each host to the box IP. Port 80 must be open for
    ACME.
 3. `make web-deploy ENV=<env>`. deadly's Caddy gets the route.
 4. Deploy Phone Golf from `ds17f/phone-golf` (`make publish`). The container

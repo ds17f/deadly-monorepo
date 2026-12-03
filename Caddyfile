@@ -101,6 +101,13 @@ www.{$SITE_ADDRESS} {
 # environment (phonegolf.makersundays.com on prod) and defaults to
 # `golf.localhost` where it is not hosted. That inert, internal-cert host keeps
 # the block valid. See docs/docs/developer/hosting-phone-golf.md.
-{$GOLF_ADDRESS} {
+# GOLF_APEX_ADDRESS (phonegolf.com on prod) serves the same app. The released
+# apps still use GOLF_ADDRESS, so both hosts must stay live.
+{$GOLF_ADDRESS}, {$GOLF_APEX_ADDRESS} {
 	reverse_proxy phone-golf:3000
+}
+
+# www.phonegolf.com → phonegolf.com. Inert default where not hosted.
+{$GOLF_WWW_ADDRESS} {
+	redir https://{$GOLF_APEX_ADDRESS}{uri} permanent
 }
