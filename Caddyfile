@@ -95,19 +95,25 @@ www.{$SITE_ADDRESS} {
 	reverse_proxy airplane:8000
 }
 
-# Phone Golf (ds17f/phone-golf): the group server and web leaderboard of the
-# Phone Golf apps. A separate app on the same box, on the shared external `web`
-# network. Additive: the other sites do not change. GOLF_ADDRESS is set per
-# environment (phonegolf.makersundays.com on prod) and defaults to
-# `golf.localhost` where it is not hosted. That inert, internal-cert host keeps
-# the block valid. See docs/docs/developer/hosting-phone-golf.md.
-# GOLF_APEX_ADDRESS (phonegolf.com on prod) serves the same app. The released
-# apps still use GOLF_ADDRESS, so both hosts must stay live.
-{$GOLF_ADDRESS}, {$GOLF_APEX_ADDRESS} {
+# Phone Golf (ds17f/phone-golf): the server and website of the Phone Golf apps.
+# A separate app on the same box, on the shared external `web` network.
+# Additive: the other sites do not change. Set per environment (prod):
+#   GOLF_ADDRESS      phonegolf.com              -> phone-golf:3000
+#   GOLF_OLD_ADDRESS  phonegolf.makersundays.com -> phone-golf:3000 (same app:
+#                     installed builds still call it; a redirect breaks POST)
+#   GOLF_WWW_ADDRESS  www.phonegolf.com          -> 301 to GOLF_ADDRESS
+#   GOLF_DEV_ADDRESS  dev.phonegolf.com          -> phone-golf-dev:3000 (debug builds)
+# Each has a distinct inert *.localhost default where it is not hosted, so the
+# blocks stay valid and never request a public cert.
+# See docs/docs/developer/hosting-phone-golf.md.
+{$GOLF_ADDRESS}, {$GOLF_OLD_ADDRESS} {
 	reverse_proxy phone-golf:3000
 }
 
-# www.phonegolf.com → phonegolf.com. Inert default where not hosted.
 {$GOLF_WWW_ADDRESS} {
-	redir https://{$GOLF_APEX_ADDRESS}{uri} permanent
+	redir https://{$GOLF_ADDRESS}{uri} permanent
+}
+
+{$GOLF_DEV_ADDRESS} {
+	reverse_proxy phone-golf-dev:3000
 }
