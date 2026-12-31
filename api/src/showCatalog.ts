@@ -98,3 +98,52 @@ export function getNextShow(afterShowId: string): { showId: string; meta: ShowMe
   const meta = catalog.get(showId);
   return meta ? { showId, meta } : null;
 }
+
+export interface DayShow {
+  showId: string;
+  date: string;
+  venue: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  rating: number;
+  // Sum of review_count over the show's recordings.
+  reviewCount: number;
+  recordingCount: number;
+  bestRecordingId: string | null;
+}
+
+/**
+ * All shows played on [month]/[day] in any year, best first: playable shows
+ * (with a bestRecordingId), then rating, then review count, then date and id.
+ * Shows with a null or partial date never match.
+ */
+export function getShowsOnDay(month: number, day: number): DayShow[] {
+  if (!loaded) loadShowCatalog();
+  const monthDay = `-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const shows: DayShow[] = [];
+  for (const [showId, meta] of catalog) {
+    const date = meta.date;
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !date.endsWith(monthDay)) continue;
+    shows.push({
+      showId,
+      date,
+      venue: meta.venue,
+      city: meta.city,
+      state: meta.state,
+      country: meta.country,
+      rating: meta.rating,
+      reviewCount: (meta.recordings ?? []).reduce((sum, r) => sum + r.review_count, 0),
+      recordingCount: meta.recordingCount,
+      bestRecordingId: meta.bestRecordingId,
+    });
+  }
+  return shows.sort(
+    (a, b) =>
+      Number(b.bestRecordingId !== null) - Number(a.bestRecordingId !== null) ||
+      b.rating - a.rating ||
+      b.reviewCount - a.reviewCount ||
+      a.date.localeCompare(b.date) ||
+      a.showId.localeCompare(b.showId),
+  );
+}
