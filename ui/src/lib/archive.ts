@@ -141,6 +141,17 @@ export async function fetchArchiveShowMeta(
   }
 }
 
+/**
+ * Some items hold two MP3s of every song: `<song>.mp3` and `<song>_vbr.mp3`.
+ * The `_vbr` file is a second copy only when the plain file is there too.
+ */
+function isSecondCopy(filename: string, names: Set<string>): boolean {
+  return (
+    filename.endsWith("_vbr.mp3") &&
+    names.has(filename.replace(/_vbr\.mp3$/, ".mp3"))
+  );
+}
+
 function extractTracks(
   identifier: string,
   files: ArchiveFile[]
@@ -159,8 +170,11 @@ function extractTracks(
 
   if (!matchingFormat) return [];
 
+  const names = new Set(files.map((f) => flexString(f.name)));
   const audioFiles = files.filter(
-    (f) => flexString(f.format).toLowerCase() === matchingFormat
+    (f) =>
+      flexString(f.format).toLowerCase() === matchingFormat &&
+      !isSecondCopy(flexString(f.name), names)
   );
 
   const tracks: ArchiveTrack[] = audioFiles.map((f) => {

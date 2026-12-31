@@ -139,12 +139,13 @@ struct URLSessionArchiveMetadataClient: ArchiveMetadataClient {
         }
 
         let audioExtensions: Set<String> = ["mp3"]
+        let names = Set(files.compactMap { $0["name"] as? String })
         let (servers, itemDir) = storageServers(from: json)
 
         let tracks = files.compactMap { file -> ArchiveTrack? in
             guard let name = file["name"] as? String else { return nil }
             let ext = (name as NSString).pathExtension.lowercased()
-            guard audioExtensions.contains(ext) else { return nil }
+            guard audioExtensions.contains(ext), !isSecondCopy(name, in: names) else { return nil }
 
             let format = stringField(file["format"]) ?? ext.uppercased()
             let duration = stringField(file["length"])
@@ -171,6 +172,13 @@ struct URLSessionArchiveMetadataClient: ArchiveMetadataClient {
             if a.trackNumber != b.trackNumber { return a.trackNumber < b.trackNumber }
             return a.name < b.name
         }
+    }
+
+    /// Some items hold two MP3s of every song: `<song>.mp3` and `<song>_vbr.mp3`.
+    /// The `_vbr` file is a second copy only when the plain file is there too.
+    private static func isSecondCopy(_ name: String, in names: Set<String>) -> Bool {
+        let suffix = "_vbr.mp3"
+        return name.hasSuffix(suffix) && names.contains(String(name.dropLast(suffix.count)) + ".mp3")
     }
 
     /// Storage servers and item directory from the item-level metadata. Prefers

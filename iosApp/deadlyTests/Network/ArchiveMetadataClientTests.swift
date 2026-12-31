@@ -58,6 +58,19 @@ struct ArchiveMetadataClientTests {
         #expect(tracks[2].title == "Song C")
     }
 
+    @Test("parseTracks leaves out the _vbr copy of a song")
+    func leavesOutSecondCopies() {
+        let data = makeFilesJSON(files: [
+            audioFile(name: "d1t01.mp3", track: "01", title: "Song A"),
+            audioFile(name: "d1t01_vbr.mp3", track: "01", title: "Song A"),
+            audioFile(name: "d1t02_vbr.mp3", track: "02", title: "Song B"),
+        ])
+
+        // The second song has only the _vbr file, so that file stays.
+        let tracks = URLSessionArchiveMetadataClient.parseTracks(from: data)
+        #expect(tracks.map(\.name) == ["d1t01.mp3", "d1t02_vbr.mp3"])
+    }
+
     @Test("parseTracks handles polymorphic title field (array)")
     func polymorphicTitleArray() {
         let data = makeFilesJSON(files: [
