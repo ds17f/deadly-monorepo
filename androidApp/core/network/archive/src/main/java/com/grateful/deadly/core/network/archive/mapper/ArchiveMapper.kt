@@ -15,6 +15,7 @@ class ArchiveMapper @Inject constructor() {
     
     companion object {
         private val AUDIO_EXTENSIONS = setOf("mp3", "flac", "ogg", "m4a", "wav", "aac", "wma")
+        private const val COPY_SUFFIX = "_vbr.mp3"
     }
     
     /**
@@ -44,8 +45,9 @@ class ArchiveMapper @Inject constructor() {
      * Convert Archive API response to list of Track domain models
      */
     fun mapToTracks(response: ArchiveMetadataResponse): List<Track> {
+        val names = response.files.mapTo(HashSet()) { it.name }
         return response.files
-            .filter { isAudioFile(it.name) }
+            .filter { isAudioFile(it.name) && !isSecondCopy(it.name, names) }
             .mapIndexed { index, file ->
                 Track(
                     name = file.name,
@@ -85,6 +87,13 @@ class ArchiveMapper @Inject constructor() {
         return extension in AUDIO_EXTENSIONS
     }
     
+    /**
+     * Some items hold two MP3s of every song: `<song>.mp3` and `<song>_vbr.mp3`.
+     * The `_vbr` file is a second copy only when the plain file is there too.
+     */
+    private fun isSecondCopy(filename: String, names: Set<String>): Boolean =
+        filename.endsWith(COPY_SUFFIX) && "${filename.removeSuffix(COPY_SUFFIX)}.mp3" in names
+
     /**
      * Extract song title from filename for tracks without title metadata
      */
